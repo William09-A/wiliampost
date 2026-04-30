@@ -20,11 +20,14 @@
             <flux:navlist>
     {{-- Tus otros enlaces (Dashboard, etc) --}}
     
-    <flux:navlist.item href="{{ route('admin.categories.index') }}" icon="tag" :current="request()->routeIs('admin.categories.*')">
-        Categorías
-    </flux:navlist.item>
-    <flux:navlist.item href="{{ route('admin.posts.index') }}" icon="tag" :current="request()->routeIs('admin.posts.*')">
+    <flux:navlist.item href="{{ route('admin.posts.index') }}" icon="newspaper" :current="request()->routeIs('admin.posts.*')" wire:navigate>
         Posts
+    </flux:navlist.item>
+    <flux:navlist.item href="{{ route('admin.tags.index') }}" icon="hashtag" :current="request()->routeIs('admin.tags.*')" wire:navigate>
+        Etiquetas
+    </flux:navlist.item>
+    <flux:navlist.item href="{{ route('admin.categories.index') }}" icon="tag" :current="request()->routeIs('admin.categories.*')" wire:navigate>
+        Categorías
     </flux:navlist.item>
 </flux:navlist>
 
@@ -102,5 +105,6 @@
         {{ $slot }}
 
         @fluxScripts
+        @stack('scripts')
     </body>
 </html>

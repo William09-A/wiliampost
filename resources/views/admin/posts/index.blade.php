@@ -30,7 +30,11 @@
                 <flux:table.rows>
                     @foreach ($posts as $post)
                         <flux:table.row :key="$post->id">
-                            <flux:table.cell font="medium">{{ $post->title }}</flux:table.cell>
+                            <flux:table.cell font="medium">
+                                <a href="{{ route('admin.posts.show', $post) }}" class="hover:underline text-zinc-800 dark:text-white" wire:navigate>
+                                    {{ $post->title }}
+                                </a>
+                            </flux:table.cell>
                             <flux:table.cell>{{ $post->category->name ?? 'N/A' }}</flux:table.cell>
                             <flux:table.cell>
                                 <flux:badge :color="$post->is_published ? 'green' : 'zinc'" inset="top bottom">
@@ -41,13 +45,33 @@
                             
                             <flux:table.cell align="end">
                                 <div class="flex justify-end gap-2">
+                                    <flux:button href="{{ route('admin.posts.show', $post) }}" variant="ghost" size="sm" icon="eye" wire:navigate />
                                     <flux:button href="{{ route('admin.posts.edit', $post) }}" variant="ghost" size="sm" icon="pencil-square" wire:navigate />
                                     
-                                    <form action="{{ route('admin.posts.destroy', $post) }}" method="POST" onsubmit="return confirm('¿Eliminar post?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <flux:button type="submit" variant="ghost" size="sm" icon="trash" color="red" />
-                                    </form>
+                                    <flux:modal.trigger name="delete-post-{{ $post->id }}">
+                                        <flux:button variant="ghost" size="sm" icon="trash" color="red" />
+                                    </flux:modal.trigger>
+
+                                    <flux:modal name="delete-post-{{ $post->id }}" class="max-w-md">
+                                        <div class="space-y-6">
+                                            <div>
+                                                <flux:heading size="lg">¿Eliminar Post?</flux:heading>
+                                                <flux:subheading>¿Estás seguro de que quieres eliminar "{{ $post->title }}"? Esta acción no se puede deshacer.</flux:subheading>
+                                            </div>
+                                    
+                                            <div class="flex gap-2 justify-end">
+                                                <flux:modal.close>
+                                                    <flux:button variant="ghost">Cancelar</flux:button>
+                                                </flux:modal.close>
+                                    
+                                                <form action="{{ route('admin.posts.destroy', $post) }}" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <flux:button type="submit" variant="danger">Eliminar permanentemente</flux:button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </flux:modal>
                                 </div>
                             </flux:table.cell>
                         </flux:table.row>
